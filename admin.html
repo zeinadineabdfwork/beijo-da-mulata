@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-MZ">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Beijo da Muata — Painel Administrativo</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ============ TELA DE LOGIN ============ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-emoji">🌸</div>
+    <h1>Beijo da Muata</h1>
+    <p>Painel administrativo — acesso restrito à equipa</p>
+    <div class="field">
+      <label for="loginPassword">Senha</label>
+      <input type="password" id="loginPassword" placeholder="Digite a senha da equipa" autocomplete="current-password" />
+    </div>
+    <button class="btn btn-dark" id="loginBtn" style="width:100%;justify-content:center">Entrar</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- ============ LAYOUT ADMIN ============ -->
+<div class="admin-layout" id="adminLayout" style="display:none">
+
+  <!-- Botão hambúrguer (mobile) -->
+  <button class="admin-hamburger" id="hamburgerBtn" aria-label="Abrir menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <!-- Overlay (toca fora para fechar) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-name">Beijo da Muata</div>
+      <div class="sidebar-brand-sub">Painel administrativo</div>
+      <span class="sidebar-badge">Equipa interna</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Geral</div>
+      <button class="nav-item active" data-panel="dashboard">
+        <span class="icon">📊</span> Visão Geral
+      </button>
+
+      <div class="sidebar-section-label">Conteúdo do Site</div>
+      <button class="nav-item" data-panel="espetaculos">
+        <span class="icon">🎭</span> Espetáculos <span class="count">0</span>
+      </button>
+      <button class="nav-item" data-panel="promocoes">
+        <span class="icon">🏷️</span> Promoções <span class="count">0</span>
+      </button>
+      <button class="nav-item" data-panel="destaques">
+        <span class="icon">🍽️</span> Pratos em Destaque <span class="count">0</span>
+      </button>
+      <button class="nav-item" data-panel="convidados">
+        <span class="icon">🌟</span> Convidados Especiais <span class="count">0</span>
+      </button>
+      <button class="nav-item" data-panel="galeria">
+        <span class="icon">🖼️</span> Galeria <span class="count">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer" style="display:flex; flex-direction:column; gap:10px;">
+      <button id="exportBtn" class="nav-item" style="color:rgba(255,255,255,0.6)">
+        <span class="icon">⬇️</span> Exportar Dados
+      </button>
+      <button id="importBtn" class="nav-item" style="color:rgba(255,255,255,0.6)">
+        <span class="icon">⬆️</span> Importar Dados
+      </button>
+      <input type="file" id="importFileInput" accept="application/json" hidden />
+      <a href="index.html" target="_blank" class="nav-item" style="color:rgba(255,255,255,0.6); text-decoration:none">
+        <span class="icon">🌐</span> Ver Site
+      </a>
+      <a href="#" id="logoutBtn" class="nav-item" style="color:rgba(255,255,255,0.4)">
+        <span class="icon">🚪</span> Sair
+      </a>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="admin-main">
+    <header class="admin-header">
+      <div>
+        <div class="admin-header-title" id="headerTitle">Visão Geral</div>
+        <div class="admin-header-sub" id="headerSub">Resumo de toda a actividade do restaurante</div>
+      </div>
+      <div class="header-right">
+        <span class="sync-badge busy" id="syncBadge"><span class="sync-dot"></span> A ligar…</span>
+      </div>
+    </header>
+
+    <div class="admin-content">
+
+      <div class="config-warning" style="display:none">
+        <strong>Configuração pendente:</strong> defina API_URL, CLOUDINARY_CLOUD_NAME e
+        CLOUDINARY_UPLOAD_PRESET em <code>js/config.js</code> para activar a sincronização
+        com o Google Sheets e o Cloudinary. Veja o ficheiro INSTRUCOES.md.
+      </div>
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="panel active" id="panel-dashboard">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon">🎭</div>
+            <div class="stat-info"><div class="num" id="statEspetaculos">0</div><div class="lbl">ESPETÁCULOS</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🏷️</div>
+            <div class="stat-info"><div class="num" id="statPromocoes">0</div><div class="lbl">PROMOÇÕES</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🍽️</div>
+            <div class="stat-info"><div class="num" id="statDestaques">0</div><div class="lbl">PRODUTOS</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🌟</div>
+            <div class="stat-info"><div class="num" id="statConvidados">0</div><div class="lbl">CONVIDADOS</div></div>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <h3>👋 Bem-vindo(a) de volta</h3>
+          <p style="color:#888; font-size:0.9rem; line-height:1.6;">
+            Use o menu lateral para publicar novas fotos em cada secção do site. Tudo o que
+            publicar aqui aparece automaticamente em <strong>beijodamuata</strong> para os
+            seus clientes — sem precisar tocar em código. Os dados ficam guardados de forma
+            segura no Google Sheets do restaurante.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ ESPETÁCULOS ============ -->
+      <section class="panel" id="panel-espetaculos">
+        <div class="form-card">
+          <h3>🎭 Publicar Espetáculo</h3>
+          <form id="espForm">
+            <div class="upload-zone">
+              <input type="file" id="espFile" accept="image/*" required />
+              <div class="upload-icon">📸</div>
+              <div class="upload-text">Toque para escolher a fotografia</div>
+              <div class="upload-hint">JPG ou PNG · até 10MB</div>
+            </div>
+            <img class="img-preview" id="espPreview" alt="Pré-visualização" />
+
+            <div class="form-grid" style="margin-top:20px">
+              <div class="field">
+                <label for="espTitle">Título</label>
+                <input type="text" id="espTitle" placeholder="Ex: Noite de Tambores" required />
+              </div>
+              <div class="field">
+                <label for="espDate">Data / Recorrência</label>
+                <input type="text" id="espDate" placeholder="Ex: Toda sexta-feira" />
+              </div>
+              <div class="field form-full">
+                <label for="espDesc">Descrição</label>
+                <textarea id="espDesc" placeholder="Detalhes sobre este espetáculo"></textarea>
+              </div>
+            </div>
+
+            <div style="margin-top:18px">
+              <button type="submit" class="btn btn-rose" id="espSubmitBtn">
+                <span class="spinner"></span><span class="btn-label-text">Publicar Espetáculo</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="items-list" id="espList">
+          <div class="skeleton-row"></div>
+        </div>
+      </section>
+
+      <!-- ============ PROMOÇÕES ============ -->
+      <section class="panel" id="panel-promocoes">
+        <div class="form-card">
+          <h3>🏷️ Publicar Promoção</h3>
+          <form id="promoForm">
+            <div class="upload-zone">
+              <input type="file" id="promoFile" accept="image/*" required />
+              <div class="upload-icon">📸</div>
+              <div class="upload-text">Toque para escolher a fotografia</div>
+              <div class="upload-hint">JPG ou PNG · até 10MB</div>
+            </div>
+            <img class="img-preview" id="promoPreview" alt="Pré-visualização" />
+
+            <div class="form-grid" style="margin-top:20px">
+              <div class="field">
+                <label for="promoTitle">Título</label>
+                <input type="text" id="promoTitle" placeholder="Ex: Terça em Família" required />
+              </div>
+              <div class="field">
+                <label for="promoDiscount">Selo (desconto)</label>
+                <input type="text" id="promoDiscount" placeholder="Ex: -20%, 2x1, Novo" />
+              </div>
+              <div class="field">
+                <label for="promoValid">Validade</label>
+                <input type="text" id="promoValid" placeholder="Ex: Até 30 de Junho" />
+              </div>
+              <div class="field form-full">
+                <label for="promoDesc">Descrição</label>
+                <textarea id="promoDesc" placeholder="Detalhes da promoção"></textarea>
+              </div>
+            </div>
+
+            <div style="margin-top:18px">
+              <button type="submit" class="btn btn-rose" id="promoSubmitBtn">
+                <span class="spinner"></span><span class="btn-label-text">Publicar Promoção</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="items-list" id="promoList">
+          <div class="skeleton-row"></div>
+        </div>
+      </section>
+
+      <!-- ============ PRATOS EM DESTAQUE ============ -->
+      <section class="panel" id="panel-destaques">
+        <div class="form-card">
+          <h3>🍽️ Publicar Produto em Destaque</h3>
+          <form id="destForm">
+            <div class="upload-zone">
+              <input type="file" id="destFile" accept="image/*" required />
+              <div class="upload-icon">📸</div>
+              <div class="upload-text">Toque para escolher a fotografia</div>
+              <div class="upload-hint">JPG ou PNG · até 10MB</div>
+            </div>
+            <img class="img-preview" id="destPreview" alt="Pré-visualização" />
+
+            <div class="form-grid" style="margin-top:20px">
+              <div class="field">
+                <label for="destName">Nome do prato</label>
+                <input type="text" id="destName" placeholder="Ex: Matapa da Casa" required />
+              </div>
+              <div class="field">
+                <label for="destCat">Categoria</label>
+                <select id="destCat">
+                  <option value="">Selecione…</option>
+                  <option>Entrada</option>
+                  <option>Prato Principal</option>
+                  <option>Bebida</option>
+                  <option>Sobremesa</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="destPrice">Preço</label>
+                <input type="text" id="destPrice" placeholder="Ex: 450 MT" />
+              </div>
+              <div class="field form-full">
+                <label for="destDesc">Descrição</label>
+                <textarea id="destDesc" placeholder="Ingredientes ou destaque do prato"></textarea>
+              </div>
+            </div>
+
+            <div style="margin-top:18px">
+              <button type="submit" class="btn btn-rose" id="destSubmitBtn">
+                <span class="spinner"></span><span class="btn-label-text">Publicar Produto</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="items-list" id="destList">
+          <div class="skeleton-row"></div>
+        </div>
+      </section>
+
+      <!-- ============ CONVIDADOS ESPECIAIS ============ -->
+      <section class="panel" id="panel-convidados">
+        <div class="form-card">
+          <h3>🌟 Publicar Convidado Especial</h3>
+          <form id="guestForm">
+            <div class="upload-zone">
+              <input type="file" id="guestFile" accept="image/*" required />
+              <div class="upload-icon">📸</div>
+              <div class="upload-text">Toque para escolher a fotografia</div>
+              <div class="upload-hint">JPG ou PNG · até 10MB</div>
+            </div>
+            <img class="img-preview" id="guestPreview" alt="Pré-visualização" />
+
+            <div class="form-grid" style="margin-top:20px">
+              <div class="field">
+                <label for="guestName">Nome</label>
+                <input type="text" id="guestName" placeholder="Ex: Chef Amélia Sithole" required />
+              </div>
+              <div class="field">
+                <label for="guestRole">Função / Especialidade</label>
+                <input type="text" id="guestRole" placeholder="Ex: Chef convidada" />
+              </div>
+              <div class="field">
+                <label for="guestDate">Data da visita</label>
+                <input type="text" id="guestDate" placeholder="Ex: Junho 2026" />
+              </div>
+              <div class="field form-full">
+                <label for="guestBio">Sobre o convidado</label>
+                <textarea id="guestBio" placeholder="Breve apresentação"></textarea>
+              </div>
+            </div>
+
+            <div style="margin-top:18px">
+              <button type="submit" class="btn btn-rose" id="guestSubmitBtn">
+                <span class="spinner"></span><span class="btn-label-text">Publicar Convidado</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="items-list" id="guestList">
+          <div class="skeleton-row"></div>
+        </div>
+      </section>
+
+      <!-- ============ GALERIA ============ -->
+      <section class="panel" id="panel-galeria">
+        <div class="form-card">
+          <h3>🖼️ Adicionar Foto à Galeria</h3>
+          <form id="galForm">
+            <div class="upload-zone">
+              <input type="file" id="galFile" accept="image/*" required />
+              <div class="upload-icon">📸</div>
+              <div class="upload-text">Toque para escolher a fotografia</div>
+              <div class="upload-hint">JPG ou PNG · até 10MB</div>
+            </div>
+            <img class="img-preview" id="galPreview" alt="Pré-visualização" />
+
+            <div class="form-grid" style="margin-top:20px">
+              <div class="field form-full">
+                <label for="galCaption">Legenda (opcional)</label>
+                <input type="text" id="galCaption" placeholder="Ex: Ambiente do salão principal" />
+              </div>
+            </div>
+
+            <div style="margin-top:18px">
+              <button type="submit" class="btn btn-rose" id="galSubmitBtn">
+                <span class="spinner"></span><span class="btn-label-text">Adicionar à Galeria</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="galGrid">
+          <div class="skeleton-row"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  <span class="toast-msg">Mensagem</span>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
